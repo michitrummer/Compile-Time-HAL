@@ -20,6 +20,9 @@ Install modm's Python/lbuild dependencies following its
 Run from the repository root:
 
 ```sh
+python3 -m venv MODM/.venv
+source MODM/.venv/bin/activate
+python -m pip install modm
 bash MODM/generate.sh
 cmake --preset arm-gcc-release -DCTHAL_ENABLE_MODM=ON
 cmake --build --preset arm-gcc-release --parallel
@@ -30,12 +33,14 @@ For Debug, use the arm-gcc-debug preset with the same option.
 The default build and analysis are unchanged and do not need modm.
 Generated files and the upstream clone are not committed; upstream licenses
 apply to the generated code. An alternate generated directory can be supplied
-with the CMake variable and environment variable MODM_GENERATED_DIR.
+with the CMake variable and environment variable MODM_GENERATED_DIR (absolute path).
+The generated modm CMSIS headers are used for this variant.
 
 The board adapter uses GpioSet to group pins with equal settings, and static
 read/set/reset methods for the same input-to-output operation as CPPCTHAL23.
 modm's input setup also clears output type and speed, which are irrelevant to
 input operation; this difference is intentionally not hidden.
 
+The separate modm CI workflow builds Debug and runs the Release memory analysis.
 Validation status: integration draft; generation, ARM compilation and the
 resulting instruction/memory counts must be verified before merging.

@@ -252,8 +252,8 @@ for example in Single MultiCall; do
         compile_cpp "$object_dir/main.o" gnu++23 \
           -I"$ROOT/MODM" \
           -I"$modm_dir/modm/src" \
-          -I"$ROOT/CubeMXHAL/Drivers/CMSIS/Include" \
-          -I"$ROOT/CubeMXHAL/Drivers/CMSIS/Device/ST/STM32L4xx/Include" \
+          -I"$modm_dir/modm/ext/cmsis/core" \
+          -I"$modm_dir/modm/ext/cmsis/device" \
           "$readonly_source/modm.cpp"
         objects+=("$object_dir/main.o")
         ;;

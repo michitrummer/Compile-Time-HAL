@@ -7,12 +7,12 @@ if(NOT EXISTS "${MODM_INCLUDE}/modm/platform/gpio/pins.hpp")
 endif()
 
 set(COMMON_DIR "${CMAKE_CURRENT_LIST_DIR}/../CPPCTHAL")
-set(CMSIS_DIR "${CMAKE_CURRENT_LIST_DIR}/../CubeMXHAL/Drivers/CMSIS")
+set(CMSIS_DIR "${MODM_GENERATED_DIR}/modm/ext/cmsis")
 set(MODM_INCLUDES
   "${CMAKE_CURRENT_LIST_DIR}"
   "${MODM_INCLUDE}"
-  "${CMSIS_DIR}/Include"
-  "${CMSIS_DIR}/Device/ST/STM32L4xx/Include"
+  "${CMSIS_DIR}/core"
+  "${CMSIS_DIR}/device"
 )
 set(MODM_COMMON
   "${COMMON_DIR}/Src/syscall.c"
