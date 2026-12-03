@@ -28,6 +28,9 @@ IMPLEMENTATIONS = [
     ("CubeMX HAL", "cubemxhal", "CubeMXHAL"),
     ("CubeMX LL", "cubemxll", "CubeMXLL"),
 ]
+if len(sys.argv) > 8 and sys.argv[8] == "1":
+    IMPLEMENTATIONS.append(("modm", "modm", "MODM"))
+
 EXAMPLES = [
     ("Single", "single"),
     ("MultiCall", "multicall"),
@@ -426,6 +429,10 @@ metadata = [
     ("heap_reservation", heap_reservation, "B"),
     ("stack_reservation", stack_reservation, "B"),
 ]
+
+if len(sys.argv) > 8 and sys.argv[8] == "1":
+    revision_file = Path(sys.argv[9]) / "revision.txt"
+    metadata.append(("modm_revision", revision_file.read_text().strip() if revision_file.is_file() else "unknown", ""))
 
 with (OUT / "results.csv").open("w", newline="") as output_file:
     writer = csv.DictWriter(output_file, fieldnames=RESULT_FIELDS)

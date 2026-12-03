@@ -1,0 +1,58 @@
+name: modm benchmark
+
+on:
+  push:
+    paths:
+      - 'MODM/**'
+      - 'Examples/**'
+      - 'cmake/**'
+      - 'CMakeLists.txt'
+      - 'MemoryAnalysis*'
+      - '.github/workflows/modm.yml'
+  pull_request:
+    paths:
+      - 'MODM/**'
+      - 'Examples/**'
+      - 'cmake/**'
+      - 'CMakeLists.txt'
+      - 'MemoryAnalysis*'
+      - '.github/workflows/modm.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  modm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install toolchain and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            gcc-arm-none-eabi binutils-arm-none-eabi \
+            libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib \
+            ninja-build python3-venv
+      - name: Generate modm GPIO HAL
+        run: |
+          python3 -m venv MODM/.venv
+          source MODM/.venv/bin/activate
+          python -m pip install modm
+          bash MODM/generate.sh
+      - name: Build Debug
+        run: |
+          cmake --preset arm-gcc-debug -DCTHAL_ENABLE_MODM=ON
+          cmake --build --preset arm-gcc-debug --parallel
+      - name: Build and analyze Release benchmarks
+        run: CTHAL_ENABLE_MODM=1 bash MemoryAnalysis.sh
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: modm-memory-analysis
+          path: |
+            MemoryAnalysis/results.csv
+            MemoryAnalysis/results.json
+            MemoryAnalysis/metadata.csv
+            MemoryAnalysis/compiler.txt
+          if-no-files-found: error
