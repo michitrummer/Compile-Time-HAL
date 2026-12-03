@@ -24,7 +24,10 @@ add_subdirectory(CubeMXHAL)
 add_subdirectory(CubeMXLL)
 add_subdirectory(NoHAL)
 
-message(STATUS
-  "Configured 7 STM32Cube firmware targets and 14 benchmark targets "
-  "(7 implementations x 2 examples)."
-)
+option(CTHAL_ENABLE_MODM "Build the generated modm GPIO comparison" OFF)
+if(CTHAL_ENABLE_MODM)
+  add_subdirectory(MODM)
+  message(STATUS "Configured 8 firmware targets and 16 benchmark targets.")
+else()
+  message(STATUS "Configured 7 firmware targets and 14 benchmark targets (modm disabled).")
+endif()

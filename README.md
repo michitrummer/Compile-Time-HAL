@@ -44,6 +44,7 @@ Fixed mappings make it easier for the compiler to optimize access. The result st
 | [CubeMXHAL](CubeMXHAL/) | STM32Cube HAL |
 | [CubeMXLL](CubeMXLL/) | STM32Cube LL |
 | [NoHAL](NoHAL/) | Direct register access |
+| [modm](MODM/) | Generated C++23 GPIO HAL (optional external comparison) |
 
 CPPCTHAL implements the approach using C++11 language features; its current CMake targets use C++17. CPPCTHAL23 uses features including fold expressions, `if constexpr`, `consteval`, concepts, and `std::to_underlying`. See the [CPPCTHAL23 description](CPPCTHAL23/README_CTHAL23.md) for details.
 
@@ -78,6 +79,8 @@ cmake --build --preset arm-gcc-release --target CPPCTHAL
 
 Build outputs are placed in `build/arm-gcc-release/` or `build/arm-gcc-debug/`. In addition to ELF files, HEX and BIN files are generated when `arm-none-eabi-objcopy` is available. The target hardware is the STM32L433 with a Cortex-M4 core.
 
+For the optional modm comparison, see [MODM/README.md](MODM/README.md). With modm enabled there are eight firmware and 16 benchmark targets.
+
 ## Comparison examples and analysis
 
 The [examples](Examples/README.md) perform the same basic task: read a button and control the corresponding LED output.
@@ -91,6 +94,8 @@ The analysis also requires Bash and Python 3:
 
 ```sh
 bash MemoryAnalysis.sh
+# After generating modm:
+CTHAL_ENABLE_MODM=1 bash MemoryAnalysis.sh
 ```
 
 [MemoryAnalysis.sh](MemoryAnalysis.sh) builds isolated benchmark ELFs and complete firmware ELFs. [MemoryAnalysisResults.py](MemoryAnalysisResults.py) evaluates memory usage and instruction counts; results are written to `MemoryAnalysis/`.

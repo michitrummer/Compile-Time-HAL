@@ -15,3 +15,6 @@ switch input and drive its corresponding LED output.
 The `ex1` … `ex8` IDs used by the HAL variants are benchmark-only mappings.
 They exercise different ports, pins and configurations; they do not describe
 additional physical LEDs or switches on the Nucleo-64 board.
+
+The optional modm examples use the same BSL identifiers and pin settings, with
+native modm GPIO operations and grouped GpioSet configuration. See [MODM](../MODM/).

@@ -155,13 +155,26 @@ link_isolated_elf() {
     "$@"
 }
 
-echo "Building 14 isolated benchmark ELFs ..."
+implementations=(nohal chal cpphal cppcthal cppcthal23 cubemxhal cubemxll)
+enable_modm="${CTHAL_ENABLE_MODM:-0}"
+modm_dir="${MODM_GENERATED_DIR:-$ROOT/MODM/generated}"
+if [[ "$enable_modm" == 1 ]]; then
+  if [[ ! -f "$modm_dir/modm/src/modm/platform/gpio/pins.hpp" ]]; then
+    echo "Generate modm first: bash MODM/generate.sh" >&2
+    exit 1
+  fi
+  implementations+=(modm)
+elif [[ "$enable_modm" != 0 ]]; then
+  echo "CTHAL_ENABLE_MODM must be 0 or 1" >&2
+  exit 1
+fi
+
+echo "Building $(("${#implementations[@]}" * 2)) isolated benchmark ELFs ..."
 for example in Single MultiCall; do
   readonly_source="$ROOT/Examples/$example"
   example_key="${example,,}"
 
-  for implementation in \
-    nohal chal cpphal cppcthal cppcthal23 cubemxhal cubemxll; do
+  for implementation in "${implementations[@]}"; do
     object_dir="$OBJ/$example_key/$implementation"
     elf_dir="$ELF/$example_key"
     mkdir -p "$object_dir" "$elf_dir"
@@ -235,6 +248,15 @@ for example in Single MultiCall; do
           "$ROOT/CubeMXHAL/Drivers/STM32L4xx_HAL_Driver/Src/stm32l4xx_hal_gpio.c"
         objects+=("$object_dir/main.o" "$object_dir/gpio.o")
         ;;
+      modm)
+        compile_cpp "$object_dir/main.o" gnu++23 \
+          -I"$ROOT/MODM" \
+          -I"$modm_dir/modm/src" \
+          -I"$ROOT/CubeMXHAL/Drivers/CMSIS/Include" \
+          -I"$ROOT/CubeMXHAL/Drivers/CMSIS/Device/ST/STM32L4xx/Include" \
+          "$readonly_source/modm.cpp"
+        objects+=("$object_dir/main.o")
+        ;;
       cubemxll)
         compile_c \
           "$object_dir/main.o" \
@@ -258,17 +280,18 @@ done
 
 "$CC" --version >"$OUT/compiler.txt"
 
-echo "Building 14 complete STM32 firmware ELFs ..."
+echo "Building $(("${#implementations[@]}" * 2)) complete STM32 firmware ELFs ..."
 cmake \
   -S "$ROOT" \
   -B "$FULL_BUILD" \
   -DCMAKE_BUILD_TYPE=Release \
+  -DCTHAL_ENABLE_MODM="$enable_modm" \
+  -DMODM_GENERATED_DIR="$modm_dir" \
   -DCMAKE_TOOLCHAIN_FILE="$ROOT/cmake/toolchains/arm-none-eabi-gcc.cmake"
 
 full_targets=()
 for example_key in single multicall; do
-  for implementation in \
-    nohal chal cpphal cppcthal cppcthal23 cubemxhal cubemxll; do
+  for implementation in "${implementations[@]}"; do
     full_targets+=("${implementation}_${example_key}")
   done
 done
@@ -285,6 +308,6 @@ python3 "$ROOT/MemoryAnalysisResults.py" \
   "$SIZE" \
   "$NM" \
   "$OBJDUMP" \
-  "$CC"
+  "$CC" "$enable_modm" "$modm_dir"
 
 echo "Analysis completed successfully."
